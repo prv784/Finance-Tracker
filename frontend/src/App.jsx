@@ -52,6 +52,7 @@ function AppRoutes() {
         <Route path="budgets"      element={<BudgetPage />} />
         <Route path="ai-assistant" element={<AiAssistantPage />} />
       </Route>
+      <Route path="*" element={<Navigate to="/dashboard" replace />} />
     </Routes>
   );
 }

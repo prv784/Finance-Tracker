@@ -4,7 +4,7 @@ import toast from 'react-hot-toast';
 // Vite env vars must be prefixed with VITE_
 const BASE = import.meta.env.VITE_API_URL || '/api';
 
-const api = axios.create({ baseURL: BASE, headers: { 'Content-Type': 'application/json' }, timeout: 30000 });
+const api = axios.create({ baseURL: BASE, headers: { 'Content-Type': 'application/json' }, timeout: 90000 });
 
 api.interceptors.request.use(cfg => {
   const token = localStorage.getItem('token');
@@ -13,7 +13,9 @@ api.interceptors.request.use(cfg => {
 }, err => Promise.reject(err));
 
 api.interceptors.response.use(res => res, err => {
-  const msg = err.response?.data?.message || 'Something went wrong';
+  const msg = !err.response
+    ? 'Cannot reach the server. If the backend is waking up, please wait a moment and try again.'
+    : (err.response?.data?.message || 'Something went wrong');
   if (err.response?.status === 401) {
     localStorage.removeItem('token');
     localStorage.removeItem('user');
