@@ -49,7 +49,6 @@ public class EmailService {
         sendHtml(to, subject, body);
     }
 
-    @Async
     public void sendOtpEmail(String to, String firstName, String otp) {
         String subject = "Your Verification OTP";
         String body = """
@@ -70,7 +69,6 @@ public class EmailService {
         sendHtml(to, subject, body);
     }
 
-    @Async
     public void sendPasswordResetEmail(String to, String firstName, String token) {
         String link = frontendUrl + "/reset-password?token=" + token;
         String subject = "Reset Your Password";
