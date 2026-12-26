@@ -1,18 +1,33 @@
 import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
 export default function LoginPage() {
-  const [form, setForm]     = useState({ email: '', password: '' });
+  const [form, setForm]       = useState({ email: '', password: '' });
   const [loading, setLoading] = useState(false);
-  const [showPw, setShowPw]  = useState(false);
+  const [showPw, setShowPw]   = useState(false);
+  const [error, setError]     = useState('');
   const { login } = useAuth();
   const navigate  = useNavigate();
+  const location  = useLocation();
+  const from      = location.state?.from || '/dashboard';
+  const authRequired = location.state?.authRequired;
 
   const submit = async e => {
-    e.preventDefault(); setLoading(true);
-    try { await login(form.email, form.password); navigate('/dashboard'); } catch {}
-    finally { setLoading(false); }
+    e.preventDefault();
+    setError('');
+    setLoading(true);
+    try {
+      await login(form.email, form.password);
+      navigate(from, { replace: true });
+    } catch (err) {
+      const msg = !err.response
+        ? 'Cannot reach the backend server right now. Please check that the backend service is running and try again.'
+        : (err.response?.data?.message || 'Sign in failed. Please check your credentials.');
+      setError(msg);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -40,13 +55,28 @@ export default function LoginPage() {
       {/* Right panel */}
       <div className="flex-1 flex items-center justify-center p-8 bg-gray-50">
         <div className="w-full max-w-md">
+          <div className="mb-4">
+            <Link to="/" className="text-sm text-gray-500 hover:text-primary-600 font-medium">
+              ← Back to Home
+            </Link>
+          </div>
           <div className="lg:hidden text-center mb-8">
             <div className="w-14 h-14 gradient-primary rounded-2xl flex items-center justify-center text-2xl mx-auto mb-3 shadow-lg">💰</div>
             <h1 className="text-2xl font-bold text-gradient">Finance AI</h1>
           </div>
           <div className="card">
             <h2 className="text-2xl font-bold text-gray-900 mb-1">Welcome back</h2>
-            <p className="text-gray-500 mb-8">Sign in to your account</p>
+            <p className="text-gray-500 mb-6">Sign in to your account</p>
+            {authRequired && !error && (
+              <div className="mb-5 p-3.5 rounded-xl bg-primary-50 border border-primary-100 text-primary-700 text-sm">
+                Please sign in to access that feature.
+              </div>
+            )}
+            {error && (
+              <div role="alert" className="mb-5 p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm">
+                {error}
+              </div>
+            )}
             <form onSubmit={submit} className="space-y-5">
               <div>
                 <label className="label">Email</label>

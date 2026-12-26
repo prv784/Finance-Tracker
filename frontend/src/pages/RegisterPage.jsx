@@ -6,18 +6,30 @@ import toast from 'react-hot-toast';
 export default function RegisterPage() {
   const [form, setForm] = useState({ firstName:'', lastName:'', email:'', password:'', confirm:'' });
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
   const { register } = useAuth();
   const navigate = useNavigate();
 
   const submit = async e => {
     e.preventDefault();
-    if (form.password !== form.confirm) { toast.error('Passwords do not match'); return; }
+    setError('');
+    if (form.password !== form.confirm) {
+      setError('Passwords do not match');
+      toast.error('Passwords do not match');
+      return;
+    }
     setLoading(true);
     try {
       await register({ firstName:form.firstName, lastName:form.lastName, email:form.email, password:form.password });
       navigate('/verify-otp', { state: { email: form.email } });
-    } catch {}
-    finally { setLoading(false); }
+    } catch (err) {
+      const msg = !err.response
+        ? 'Cannot reach the backend server right now. Please check that the backend service is running and try again.'
+        : (err.response?.data?.message || 'Registration failed. Please try again.');
+      setError(msg);
+    } finally {
+      setLoading(false);
+    }
   };
 
   const set = k => e => setForm(f => ({...f, [k]: e.target.value}));
@@ -40,9 +52,19 @@ export default function RegisterPage() {
       </div>
       <div className="flex-1 flex items-center justify-center p-8 bg-gray-50">
         <div className="w-full max-w-md">
+          <div className="mb-4">
+            <Link to="/" className="text-sm text-gray-500 hover:text-primary-600 font-medium">
+              ← Back to Home
+            </Link>
+          </div>
           <div className="card">
             <h2 className="text-2xl font-bold text-gray-900 mb-1">Create account</h2>
             <p className="text-gray-500 mb-6">Start your financial journey today</p>
+            {error && (
+              <div role="alert" className="mb-5 p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm">
+                {error}
+              </div>
+            )}
             <form onSubmit={submit} className="space-y-4">
               <div className="grid grid-cols-2 gap-4">
                 <div><label className="label">First Name</label>
