@@ -22,6 +22,9 @@ public class EmailService {
     @Value("${spring.mail.username}")
     private String fromEmail;
 
+    @Value("${spring.mail.password:}")
+    private String mailPassword;
+
     @Value("${app.frontend.url}")
     private String frontendUrl;
 
@@ -153,6 +156,10 @@ public class EmailService {
     }
 
     private void sendHtml(String to, String subject, String htmlBody) {
+        if (mailPassword == null || mailPassword.isBlank()) {
+            log.warn("SMTP password not configured; skipping email to {} ({})", to, subject);
+            return;
+        }
         try {
             MimeMessage message = mailSender.createMimeMessage();
             MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
@@ -162,7 +169,7 @@ public class EmailService {
             helper.setText(htmlBody, true);
             mailSender.send(message);
             log.info("Email sent to {}", to);
-        } catch (MessagingException e) {
+        } catch (Exception e) {
             log.error("Failed to send email to {}: {}", to, e.getMessage());
         }
     }
