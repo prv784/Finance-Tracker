@@ -41,4 +41,4 @@ services:
       - key: MAIL_PASSWORD
         sync: false
       - key: FRONTEND_URL
-        value: https://finance-tracker-phi-green.vercel.app
+        value: https://finance-tracker-2i7l.vercel.app
