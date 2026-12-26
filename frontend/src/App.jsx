@@ -1,8 +1,9 @@
 import React from 'react';
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
 import { AuthProvider, useAuth } from './context/AuthContext';
 
+import HomePage          from './pages/HomePage';
 import LoginPage         from './pages/LoginPage';
 import RegisterPage      from './pages/RegisterPage';
 import VerifyOtpPage     from './pages/VerifyOtpPage';
@@ -26,8 +27,11 @@ const Spinner = () => (
 
 const Protected = ({ children }) => {
   const { user, loading } = useAuth();
+  const location = useLocation();
   if (loading) return <Spinner />;
-  return user ? children : <Navigate to="/login" replace />;
+  return user
+    ? children
+    : <Navigate to="/login" replace state={{ from: location.pathname, authRequired: true }} />;
 };
 
 const Public = ({ children }) => {
@@ -39,10 +43,12 @@ const Public = ({ children }) => {
 function AppRoutes() {
   return (
     <Routes>
-      <Route path="/" element={<Navigate to="/dashboard" replace />} />
-      <Route path="/login"          element={<Public><LoginPage /></Public>} />
-      <Route path="/register"       element={<Public><RegisterPage /></Public>} />
-      <Route path="/verify-otp"     element={<Public><VerifyOtpPage /></Public>} />
+      <Route path="/" element={<Layout />}>
+        <Route index element={<HomePage />} />
+      </Route>
+      <Route path="/login"           element={<Public><LoginPage /></Public>} />
+      <Route path="/register"        element={<Public><RegisterPage /></Public>} />
+      <Route path="/verify-otp"      element={<Public><VerifyOtpPage /></Public>} />
       <Route path="/forgot-password" element={<Public><ForgotPasswordPage /></Public>} />
       <Route path="/reset-password"  element={<Public><ResetPasswordPage /></Public>} />
       <Route path="/" element={<Protected><Layout /></Protected>}>
@@ -52,7 +58,7 @@ function AppRoutes() {
         <Route path="budgets"      element={<BudgetPage />} />
         <Route path="ai-assistant" element={<AiAssistantPage />} />
       </Route>
-      <Route path="*" element={<Navigate to="/dashboard" replace />} />
+      <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );
 }
